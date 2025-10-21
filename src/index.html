@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhD Tracking Portal - Angular</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        
+        .text-white {
+            color: white;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+        
+        .mb-8 {
+            margin-bottom: 32px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Particles -->
+        <div id="particles"></div>
+        
+        <!-- Navigation -->
+        <nav class="card" style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center;">
+                    <span class="material-icons" style="color: white; margin-right: 8px;">school</span>
+                    <h1 style="color: white; font-size: 20px; font-weight: 600;">PhD Tracking Portal</h1>
+                </div>
+                <div style="display: flex; gap: 16px;">
+                    <button class="btn" onclick="navigateTo('dashboard')">Dashboard</button>
+                    <button class="btn" onclick="navigateTo('profile')">Profile</button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div id="content">
+            <!-- Login Page (Default) -->
+            <div id="login-page" class="fade-in">
+                <div class="card text-center" style="max-width: 400px; margin: 0 auto;">
+                    <h2 class="text-white mb-4" style="font-size: 28px; font-weight: 700;">Welcome Back</h2>
+                    <p class="text-white mb-8" style="opacity: 0.8;">Sign in to your account</p>
+                    
+                    <form onsubmit="handleLogin(event)" style="display: flex; flex-direction: column; gap: 16px;">
+                        <input type="email" placeholder="Email" required style="padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white;">
+                        <input type="password" placeholder="Password" required style="padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white;">
+                        <select required style="padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white;">
+                            <option value="">Select Role</option>
+                            <option value="student">Student</option>
+                            <option value="admin">Admin</option>
+                            <option value="director">Director</option>
+                        </select>
+                        <button type="submit" class="btn" style="width: 100%;">Sign In</button>
+                    </form>
+                    
+                    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <p style="color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 12px;">Test Accounts</p>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <button class="btn" onclick="fillTestAccount('student')" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);">Student Account</button>
+                            <button class="btn" onclick="fillTestAccount('admin')" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);">Admin Account</button>
+                            <button class="btn" onclick="fillTestAccount('director')" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);">Director Account</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Student Dashboard -->
+            <div id="student-dashboard" class="hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-white" style="font-size: 32px; font-weight: 700; margin-bottom: 8px;">Welcome back, John!</h2>
+                    <p class="text-white" style="opacity: 0.8; font-size: 18px;">Track your PhD progress and manage your academic journey</p>
+                </div>
+                
+                <div class="grid grid-3 mb-8">
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Documents Uploaded</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">8</p>
+                                <p style="color: #4ade80; font-size: 12px;">+2 from last month</p>
+                            </div>
+                            <span class="material-icons" style="color: #60a5fa; font-size: 32px;">description</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Publications</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">3</p>
+                                <p style="color: #4ade80; font-size: 12px;">+1 from last month</p>
+                            </div>
+                            <span class="material-icons" style="color: #4ade80; font-size: 32px;">article</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Conferences</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">2</p>
+                                <p style="color: #4ade80; font-size: 12px;">+1 from last month</p>
+                            </div>
+                            <span class="material-icons" style="color: #c084fc; font-size: 32px;">event</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="card fade-in">
+                        <h3 class="text-white mb-4" style="font-size: 20px; font-weight: 600;">Progress Overview</h3>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="color: white; font-weight: 500;">Document Submission</span>
+                                    <span style="color: rgba(255,255,255,0.8); font-size: 14px;">80%</span>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: linear-gradient(90deg, #4ade80, #22c55e); height: 100%; width: 80%; border-radius: 4px;"></div>
+                                </div>
+                                <p style="color: rgba(255,255,255,0.6); font-size: 12px; margin-top: 4px;">8/10 completed</p>
+                            </div>
+                            
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="color: white; font-weight: 500;">Publications</span>
+                                    <span style="color: rgba(255,255,255,0.8); font-size: 14px;">60%</span>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: linear-gradient(90deg, #60a5fa, #3b82f6); height: 100%; width: 60%; border-radius: 4px;"></div>
+                                </div>
+                                <p style="color: rgba(255,255,255,0.6); font-size: 12px; margin-top: 4px;">3/5 completed</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <h3 class="text-white mb-4" style="font-size: 20px; font-weight: 600;">Quick Actions</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <button class="btn" onclick="navigateTo('documents')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">upload</span>
+                                Upload Documents
+                            </button>
+                            <button class="btn" onclick="navigateTo('publications')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">add</span>
+                                Add Publication
+                            </button>
+                            <button class="btn" onclick="navigateTo('conferences')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">event</span>
+                                Register Conference
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Dashboard -->
+            <div id="admin-dashboard" class="hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-white" style="font-size: 32px; font-weight: 700; margin-bottom: 8px;">Admin Dashboard</h2>
+                    <p class="text-white" style="opacity: 0.8; font-size: 18px;">Manage the PhD tracking system</p>
+                </div>
+                
+                <div class="grid grid-3 mb-8">
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Total Students</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">156</p>
+                                <p style="color: #4ade80; font-size: 12px;">+12 this month</p>
+                            </div>
+                            <span class="material-icons" style="color: #60a5fa; font-size: 32px;">people</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Active Campaigns</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">8</p>
+                                <p style="color: #4ade80; font-size: 12px;">+2 this week</p>
+                            </div>
+                            <span class="material-icons" style="color: #4ade80; font-size: 32px;">campaign</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Reports Generated</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">24</p>
+                                <p style="color: #4ade80; font-size: 12px;">+5 this month</p>
+                            </div>
+                            <span class="material-icons" style="color: #c084fc; font-size: 32px;">assessment</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="card fade-in">
+                        <h3 class="text-white mb-4" style="font-size: 20px; font-weight: 600;">System Overview</h3>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="color: white; font-weight: 500;">System Health</span>
+                                    <span style="color: rgba(255,255,255,0.8); font-size: 14px;">98%</span>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: linear-gradient(90deg, #4ade80, #22c55e); height: 100%; width: 98%; border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="color: white; font-weight: 500;">Database Usage</span>
+                                    <span style="color: rgba(255,255,255,0.8); font-size: 14px;">75%</span>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: linear-gradient(90deg, #f59e0b, #d97706); height: 100%; width: 75%; border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <h3 class="text-white mb-4" style="font-size: 20px; font-weight: 600;">Quick Actions</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <button class="btn" onclick="navigateTo('reports')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">assessment</span>
+                                Generate Reports
+                            </button>
+                            <button class="btn" onclick="navigateTo('campaigns')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">campaign</span>
+                                Manage Campaigns
+                            </button>
+                            <button class="btn" onclick="navigateTo('users')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">people</span>
+                                Manage Users
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Director Dashboard -->
+            <div id="director-dashboard" class="hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-white" style="font-size: 32px; font-weight: 700; margin-bottom: 8px;">Director Dashboard</h2>
+                    <p class="text-white" style="opacity: 0.8; font-size: 18px;">Oversee PhD program management</p>
+                </div>
+                
+                <div class="grid grid-3 mb-8">
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Pending Reviews</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">12</p>
+                                <p style="color: #f59e0b; font-size: 12px;">+3 this week</p>
+                            </div>
+                            <span class="material-icons" style="color: #f59e0b; font-size: 32px;">pending_actions</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Approved Defenses</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">8</p>
+                                <p style="color: #4ade80; font-size: 12px;">+2 this month</p>
+                            </div>
+                            <span class="material-icons" style="color: #4ade80; font-size: 32px;">check_circle</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 8px;">Program Statistics</p>
+                                <p style="color: white; font-size: 24px; font-weight: 700; margin-bottom: 4px;">95%</p>
+                                <p style="color: #4ade80; font-size: 12px;">Success Rate</p>
+                            </div>
+                            <span class="material-icons" style="color: #c084fc; font-size: 32px;">trending_up</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="card fade-in">
+                        <h3 class="text-white mb-4" style="font-size: 20px; font-weight: 600;">Review Queue</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                                <div>
+                                    <p style="color: white; font-weight: 500;">John Doe - Defense Request</p>
+                                    <p style="color: rgba(255,255,255,0.6); font-size: 12px;">Submitted 2 days ago</p>
+                                </div>
+                                <button class="btn" style="padding: 8px 16px; font-size: 12px;">Review</button>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                                <div>
+                                    <p style="color: white; font-weight: 500;">Jane Smith - Publication Review</p>
+                                    <p style="color: rgba(255,255,255,0.6); font-size: 12px;">Submitted 1 week ago</p>
+                                </div>
+                                <button class="btn" style="padding: 8px 16px; font-size: 12px;">Review</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <h3 class="text-white mb-4" style="font-size: 20px; font-weight: 600;">Quick Actions</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <button class="btn" onclick="navigateTo('review')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">rate_review</span>
+                                Review Submissions
+                            </button>
+                            <button class="btn" onclick="navigateTo('reports')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">assessment</span>
+                                View Reports
+                            </button>
+                            <button class="btn" onclick="navigateTo('settings')" style="justify-content: flex-start; display: flex; align-items: center;">
+                                <span class="material-icons" style="margin-right: 8px;">settings</span>
+                                Program Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Navigation function
+        function navigateTo(page) {
+            // Hide all pages
+            document.querySelectorAll('[id$="-page"], [id$="-dashboard"]').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Show selected page
+            const targetPage = document.getElementById(page + '-page') || document.getElementById(page + '-dashboard');
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                targetPage.classList.add('fade-in');
+            }
+        }
+
+        // Login handler
+        function handleLogin(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const role = event.target.querySelector('select').value;
+            
+            switch (role) {
+                case 'student':
+                    navigateTo('student-dashboard');
+                    break;
+                case 'admin':
+                    navigateTo('admin-dashboard');
+                    break;
+                case 'director':
+                    navigateTo('director-dashboard');
+                    break;
+            }
+        }
+
+        // Fill test account
+        function fillTestAccount(role) {
+            const form = document.querySelector('form');
+            const email = form.querySelector('input[type="email"]');
+            const password = form.querySelector('input[type="password"]');
+            const select = form.querySelector('select');
+            
+            email.value = role + '@university.edu';
+            password.value = 'password123';
+            select.value = role;
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+        });
+    </script>
+</body>
+</html>
